@@ -1,0 +1,19 @@
+# /etc/systemd/system/nasctl.service
+[Unit]
+Description=NAS Cluster Controller
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=notify
+ExecStartPre=/usr/bin/docker build -t nasctl /opt/nasctl/
+ExecStart=/usr/bin/docker run --rm --privileged \
+           -v /run:/run \
+           -v /home:/home \
+           -v /var/cache:/var/cache \
+           nasctl
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target
